@@ -675,7 +675,6 @@ const TX = {
   office: MAT_TEXT(bannerTex(1024, 384, { c0: '#20408f', c1: '#173064', top: 60, lines: [['FARI  AI for the Common Good Institute Brussels', 26, 600], ['', 14], ['“TECHNOLOGICAL PROGRESS', 44], ['NOT ACCOMPANIED BY WISDOM', 44], ['IS NOT REAL PROGRESS.”', 44]] })),
   brussels: MAT_TEXT(bannerTex(256, 640, { c0: '#3b6fc0', c1: '#0e2350', top: 140, lines: [['FARI', 60], ['ULB · VUB', 20, 600]] })),
   vrMeeting: MAT_TEXT(bannerTex(384, 640, { c0: '#e9edf3', c1: '#c7d0dc', ink: '#13203f', circle: false, top: 380, lines: [['BRIDGING THE GAP', 26], ['BETWEEN', 26], ['TECHNOLOGY', 26], ['AND SOCIETY.', 26]] })),
-  welcome: MAT_TEXT(bannerTex(256, 640, { c0: '#2c3fae', c1: '#1a2a86', circle: false, top: 230, lines: [['WELKOM', 42], ['BIENVENUE', 34], ['WELCOME', 42]] })),
   pink1: MAT_TEXT(bannerTex(384, 512, { c0: '#d43c9c', c1: '#c22f8d', ink: '#fbe7f3', circle: false, top: 60, lines: [['NOT EVERYTHING THAT CAN', 24], ['BE CONTROLLED MATTERS', 24], ['AND NOT EVERYTHING THAT', 24], ['MATTERS CAN BE CONTROLLED.', 24]] })),
   pink2: MAT_TEXT(bannerTex(256, 384, { c0: '#d43c9c', c1: '#c22f8d', ink: '#fbe7f3', circle: false, top: 50, lines: [['IT IS NOT', 26], ['THE MACHINE.', 26], ['IT IS YOU.', 26]] })),
   // in the kitchen corridor: a fire hose cabinet (red frame, dark red glass, the white H sign) and an evacuation plan
@@ -1352,12 +1351,6 @@ function cartesianRig(x, z, ry, parent) {   // marble table with an aluminium ga
   const scr = asScreen(box(0.8, 0.45, 0.03, [M.black, M.black, M.black, M.black, M.screen, M.black], 0.4, 1.05, 0.35, g), 0.8, 0.45); scr.rotation.x = -1.0;
   for (const [dx, dz] of [[-0.2, 0.25], [0.0, 0.1], [-0.35, 0.3]]) box(0.11, 0.09, 0.11, M.grey, dx, 0.93, dz, g);
 }
-function rollup(x, z, ry, parent, mat = M.totem) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g);
-  box(0.9, 0.06, 0.25, M.grey, 0, 0.03, 0, g);
-  box(0.85, 2.0, 0.02, [M.white, M.white, M.white, M.white, mat, M.white], 0, 1.06, 0, g);
-  colBox(x, z, 0.9, 0.25, ry, 0, 2.1, 'furn');
-}
 function ovalTable(x, y, z, len, wid, ry, parent, grp) {   // long table with rounded ends and white chairs
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
   const r = wid / 2, s = new THREE.Shape();
@@ -1502,8 +1495,6 @@ function lightCross(x, z, ry, parent) {   // the X-shaped light sculpture in the
   exhibitTable(...onR(9.7, 1.15), ALONG_R, F);
   mannequin(MANNEQUIN[0], MANNEQUIN[1], FACE(0.3, -1), F);
   feltPanel(...onR(11.9, 0.95), ALONG_R + 0.15, F);
-  // the welcome roll-up beside the middle pier, turned towards Meeting room 1
-  rollup(1.05, -8.75, FACE(2.7, -4.8), F, TX.welcome);
   // Meeting room 1 (everything standing on its floor sits one step lower)
   const MY = -MR_STEP;
   ovalTable(...(([x, z]) => [x, MY, z])(onR(15.8, 2.7)), 5.4, 1.2, ALONG_R, F, 'furn');
