@@ -446,13 +446,99 @@ function rectPath([x0, z0, x1, z1], sign = -1) {
 }
 
 // ---------- every screen is a photo frame ----------
-// Screens are numbered in the order they are built. SCREEN_PHOTOS puts a photo on a screen by its number; clicking the
-// screen then opens the photo large with its caption (copy captions exactly as supplied). A screen without a photo is
-// an empty frame that shows its number, so you can see which number to use. The two photo stands in PHOTOS (further
-// down) are separate and keep their own place.
+// Screens are numbered in the order they are built. SCREEN_PHOTOS puts a fixed photo on a screen by its number;
+// clicking the screen then opens the photo large with its caption (copy captions exactly as supplied). Every other
+// screen shows the MEMORIES below in turn. (Without memories, such a screen is an empty frame showing its number.)
+// The two photo stands in PHOTOS (further down) are separate and keep their own place.
 const SCREEN_PHOTOS = [
   // example: { screen: 3, src: "assets/screens/<file>.jpg", caption: "Caption exactly as supplied", alt: "What the photo shows" },
 ];
+// "Memories FARI": photos from FARI's history, supplied without captions, so none is shown. The screens show a small
+// copy (thumb) and take turns: each moves on to a photo no other screen is showing every MEMORY_SECONDS, staggered so
+// they do not all change at once. Clicking a screen opens the large copy of the photo it shows at that moment.
+const MEMORY_SECONDS = 12;
+const MEMORIES = [
+  { src: 'assets/screens/memory-01.jpg', thumb: 'assets/screens/small/memory-01.jpg', alt: "A photo from FARI's history" },
+  { src: 'assets/screens/memory-02.jpg', thumb: 'assets/screens/small/memory-02.jpg', alt: "A photo from FARI's history" },
+  { src: 'assets/screens/memory-03.jpg', thumb: 'assets/screens/small/memory-03.jpg', alt: "A photo from FARI's history" },
+  { src: 'assets/screens/memory-04.jpg', thumb: 'assets/screens/small/memory-04.jpg', alt: "A photo from FARI's history" },
+  { src: 'assets/screens/memory-05.jpg', thumb: 'assets/screens/small/memory-05.jpg', alt: "A photo from FARI's history" },
+  { src: 'assets/screens/memory-06.jpg', thumb: 'assets/screens/small/memory-06.jpg', alt: "A photo from FARI's history" },
+  { src: 'assets/screens/memory-07.jpg', thumb: 'assets/screens/small/memory-07.jpg', alt: "A photo from FARI's history" },
+  { src: 'assets/screens/memory-08.jpg', thumb: 'assets/screens/small/memory-08.jpg', alt: "A photo from FARI's history" },
+  { src: 'assets/screens/memory-09.jpg', thumb: 'assets/screens/small/memory-09.jpg', alt: "A photo from FARI's history, taken 11 December 2020" },
+  { src: 'assets/screens/memory-10.jpg', thumb: 'assets/screens/small/memory-10.jpg', alt: "A photo from FARI's history, taken 11 December 2020" },
+  { src: 'assets/screens/memory-11.jpg', thumb: 'assets/screens/small/memory-11.jpg', alt: "A photo from FARI's history, taken 6 May 2021" },
+  { src: 'assets/screens/memory-12.jpg', thumb: 'assets/screens/small/memory-12.jpg', alt: "A photo from FARI's history, taken 23 June 2021" },
+  { src: 'assets/screens/memory-13.jpg', thumb: 'assets/screens/small/memory-13.jpg', alt: "A photo from FARI's history, taken 23 June 2021" },
+  { src: 'assets/screens/memory-14.jpg', thumb: 'assets/screens/small/memory-14.jpg', alt: "A photo from FARI's history, taken 4 November 2021" },
+  { src: 'assets/screens/memory-15.jpg', thumb: 'assets/screens/small/memory-15.jpg', alt: "A photo from FARI's history, taken 8 November 2021" },
+  { src: 'assets/screens/memory-16.jpg', thumb: 'assets/screens/small/memory-16.jpg', alt: "A photo from FARI's history, taken 5 July 2022" },
+  { src: 'assets/screens/memory-17.jpg', thumb: 'assets/screens/small/memory-17.jpg', alt: "A photo from FARI's history, taken 21 October 2022" },
+  { src: 'assets/screens/memory-18.jpg', thumb: 'assets/screens/small/memory-18.jpg', alt: "A photo from FARI's history, taken 16 November 2022" },
+  { src: 'assets/screens/memory-19.jpg', thumb: 'assets/screens/small/memory-19.jpg', alt: "A photo from FARI's history, taken 7 February 2023" },
+  { src: 'assets/screens/memory-20.jpg', thumb: 'assets/screens/small/memory-20.jpg', alt: "A photo from FARI's history, taken 22 March 2023" },
+  { src: 'assets/screens/memory-21.jpg', thumb: 'assets/screens/small/memory-21.jpg', alt: "A photo from FARI's history, taken 22 March 2023" },
+  { src: 'assets/screens/memory-22.jpg', thumb: 'assets/screens/small/memory-22.jpg', alt: "A photo from FARI's history, taken 24 March 2023" },
+  { src: 'assets/screens/memory-23.jpg', thumb: 'assets/screens/small/memory-23.jpg', alt: "A photo from FARI's history, taken 24 March 2023" },
+  { src: 'assets/screens/memory-24.jpg', thumb: 'assets/screens/small/memory-24.jpg', alt: "A photo from FARI's history, taken 24 March 2023" },
+  { src: 'assets/screens/memory-25.jpg', thumb: 'assets/screens/small/memory-25.jpg', alt: "A photo from FARI's history, taken 15 September 2023" },
+  { src: 'assets/screens/memory-26.jpg', thumb: 'assets/screens/small/memory-26.jpg', alt: "A photo from FARI's history, taken 22 September 2023" },
+  { src: 'assets/screens/memory-27.jpg', thumb: 'assets/screens/small/memory-27.jpg', alt: "A photo from FARI's history, taken 17 November 2023" },
+  { src: 'assets/screens/memory-28.jpg', thumb: 'assets/screens/small/memory-28.jpg', alt: "A photo from FARI's history, taken 29 November 2023" },
+  { src: 'assets/screens/memory-29.jpg', thumb: 'assets/screens/small/memory-29.jpg', alt: "A photo from FARI's history, taken 1 December 2023" },
+  { src: 'assets/screens/memory-30.jpg', thumb: 'assets/screens/small/memory-30.jpg', alt: "A photo from FARI's history, taken 17 January 2024" },
+  { src: 'assets/screens/memory-31.jpg', thumb: 'assets/screens/small/memory-31.jpg', alt: "A photo from FARI's history, taken 15 February 2024" },
+  { src: 'assets/screens/memory-32.jpg', thumb: 'assets/screens/small/memory-32.jpg', alt: "A photo from FARI's history, taken 27 February 2024" },
+  { src: 'assets/screens/memory-33.jpg', thumb: 'assets/screens/small/memory-33.jpg', alt: "A photo from FARI's history, taken 13 March 2024" },
+  { src: 'assets/screens/memory-34.jpg', thumb: 'assets/screens/small/memory-34.jpg', alt: "A photo from FARI's history, taken 18 April 2024" },
+  { src: 'assets/screens/memory-35.jpg', thumb: 'assets/screens/small/memory-35.jpg', alt: "A photo from FARI's history, taken 21 April 2024" },
+  { src: 'assets/screens/memory-36.jpg', thumb: 'assets/screens/small/memory-36.jpg', alt: "A photo from FARI's history, taken 25 April 2024" },
+  { src: 'assets/screens/memory-37.jpg', thumb: 'assets/screens/small/memory-37.jpg', alt: "A photo from FARI's history, taken 17 September 2024" },
+  { src: 'assets/screens/memory-38.jpg', thumb: 'assets/screens/small/memory-38.jpg', alt: "A photo from FARI's history, taken 30 September 2024" },
+  { src: 'assets/screens/memory-39.jpg', thumb: 'assets/screens/small/memory-39.jpg', alt: "A photo from FARI's history, taken 28 October 2024" },
+  { src: 'assets/screens/memory-40.jpg', thumb: 'assets/screens/small/memory-40.jpg', alt: "A photo from FARI's history, taken 28 October 2024" },
+  { src: 'assets/screens/memory-41.jpg', thumb: 'assets/screens/small/memory-41.jpg', alt: "A photo from FARI's history, taken 18 November 2024" },
+  { src: 'assets/screens/memory-42.jpg', thumb: 'assets/screens/small/memory-42.jpg', alt: "A photo from FARI's history, taken 5 February 2025" },
+  { src: 'assets/screens/memory-43.jpg', thumb: 'assets/screens/small/memory-43.jpg', alt: "A photo from FARI's history, taken 5 February 2025" },
+  { src: 'assets/screens/memory-44.jpg', thumb: 'assets/screens/small/memory-44.jpg', alt: "A photo from FARI's history, taken 27 March 2025" },
+  { src: 'assets/screens/memory-45.jpg', thumb: 'assets/screens/small/memory-45.jpg', alt: "A photo from FARI's history, taken 29 May 2025" },
+  { src: 'assets/screens/memory-46.jpg', thumb: 'assets/screens/small/memory-46.jpg', alt: "A photo from FARI's history, taken 30 May 2025" },
+  { src: 'assets/screens/memory-47.jpg', thumb: 'assets/screens/small/memory-47.jpg', alt: "A photo from FARI's history, taken 18 November 2025" },
+  { src: 'assets/screens/memory-48.jpg', thumb: 'assets/screens/small/memory-48.jpg', alt: "A photo from FARI's history, taken 18 November 2025" },
+  { src: 'assets/screens/memory-49.jpg', thumb: 'assets/screens/small/memory-49.jpg', alt: "A photo from FARI's history, taken 19 January 2026" },
+  { src: 'assets/screens/memory-50.jpg', thumb: 'assets/screens/small/memory-50.jpg', alt: "A photo from FARI's history, taken 5 February 2026" },
+  { src: 'assets/screens/memory-51.jpg', thumb: 'assets/screens/small/memory-51.jpg', alt: "A photo from FARI's history, taken 16 February 2026" },
+  { src: 'assets/screens/memory-52.jpg', thumb: 'assets/screens/small/memory-52.jpg', alt: "A photo from FARI's history, taken 4 June 2026" },
+  { src: 'assets/screens/memory-53.jpg', thumb: 'assets/screens/small/memory-53.jpg', alt: "A photo from FARI's history, taken 19 October 2026" },
+  { src: 'assets/screens/memory-54.jpg', thumb: 'assets/screens/small/memory-54.jpg', alt: "A photo from FARI's history, taken 29 October 2026" },
+  { src: 'assets/screens/memory-55.jpg', thumb: 'assets/screens/small/memory-55.jpg', alt: "A photo from FARI's history, taken 29 October 2026" },
+  { src: 'assets/screens/memory-56.jpg', thumb: 'assets/screens/small/memory-56.jpg', alt: "A photo from FARI's history, taken 29 October 2026" },
+];
+const ROTATING = [];      // screens showing MEMORIES: { mat, aspect, shot, k, idx, tex }
+const memoryBase = new Map();   // thumb path -> its texture, loaded once and shared by every screen that shows it
+function memoryTexture(src) {
+  if (!memoryBase.has(src)) { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; memoryBase.set(src, t); }
+  return memoryBase.get(src);
+}
+function updateMemories(now) {
+  const N = ROTATING.length, M = MEMORIES.length;
+  for (const r of ROTATING) {
+    const i = (r.k + Math.floor((now / 1000 + r.k * MEMORY_SECONDS / N) / MEMORY_SECONDS) * N) % M;
+    if (i === r.idx) continue;
+    const base = memoryTexture(MEMORIES[i].thumb), img = base.image;
+    if (!img || !img.width) continue;                   // not loaded yet: keep showing the previous photo a little longer
+    const t = base.clone(), ia = img.width / img.height;  // a clone shares the image; crop it to fill this screen
+    if (ia < r.aspect) { t.repeat.set(1, ia / r.aspect); t.offset.set(0, (1 - t.repeat.y) / 2); }
+    else { t.repeat.set(r.aspect / ia, 1); t.offset.set((1 - t.repeat.x) / 2, 0); }
+    t.needsUpdate = true;
+    if (r.tex) r.tex.dispose();
+    r.mat.map = r.mat.emissiveMap = r.tex = t; r.mat.color.set(0xffffff); r.mat.emissiveIntensity = 0.45;
+    if (r.idx < 0) r.mat.needsUpdate = true;              // the first photo adds maps to the material: rebuild its shader
+    r.idx = i; r.shot.photo = { src: MEMORIES[i].src, alt: MEMORIES[i].alt, caption: '' };
+  }
+}
+for (const m of MEMORIES) memoryTexture(m.thumb);          // start loading the small copies right away
 const SHOTS = new Map();   // clickable screen mesh -> { photo, face: material index of its front, or null for a plane }
 let screenCount = 0;
 function emptyScreenMat(n) {
@@ -470,9 +556,14 @@ function emptyScreenMat(n) {
 // make `mesh` the next numbered screen, w x h metres; face is the material index of its front (boxes), null for a plane
 function asScreen(mesh, w, h, face = 4) {
   const n = ++screenCount, ph = SCREEN_PHOTOS.find(p => p.screen === n);
-  const mat = ph ? photoMaterial(ph.src, w / h) : emptyScreenMat(n);
+  let mat;
+  if (ph) { mat = photoMaterial(ph.src, w / h); SHOTS.set(mesh, { photo: ph, face }); }
+  else if (MEMORIES.length) {   // dark until its first memory has loaded
+    mat = std({ color: 0x111317, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.4 });
+    const shot = { photo: null, face }; SHOTS.set(mesh, shot);
+    ROTATING.push({ mat, aspect: w / h, shot, k: ROTATING.length, idx: -1, tex: null });
+  } else mat = emptyScreenMat(n);
   if (face === null) mesh.material = mat; else { mesh.material = mesh.material.slice(); mesh.material[face] = mat; }
-  if (ph) SHOTS.set(mesh, { photo: ph, face });
   return mesh;
 }
 
@@ -1750,7 +1841,9 @@ function openPhoto(ph) {
   photoOpener = document.activeElement;
   const img = document.getElementById('lb-img');
   img.src = ph.src; img.alt = ph.alt;
-  document.getElementById('lb-cap').textContent = ph.caption;
+  const cap = document.getElementById('lb-cap');
+  cap.textContent = ph.caption || ''; cap.hidden = !ph.caption;                  // the memories have no caption
+  if (ph.caption) lightbox.setAttribute('aria-labelledby', 'lb-cap'); else { lightbox.removeAttribute('aria-labelledby'); lightbox.setAttribute('aria-label', ph.alt); }
   for (const k in keys) keys[k] = false;
   lightbox.hidden = false;
   document.getElementById('lb-close').focus();
@@ -1781,7 +1874,7 @@ function clickTarget(clientX, clientY) {
     const mats = Array.isArray(h.object.material) ? h.object.material : [h.object.material];
     if (mats.every(m => m.transparent || !m.visible)) continue;
     const shot = SHOTS.get(h.object);   // a photo screen opens only from its front, not from its back or edges
-    if (shot) return shot.face === null || (h.face && h.face.materialIndex === shot.face) ? { photo: shot.photo } : null;
+    if (shot) return shot.photo && (shot.face === null || (h.face && h.face.materialIndex === shot.face)) ? { photo: shot.photo } : null;
     if (inScooter(h.object)) return { scooter: true };
     if (inRobot(h.object)) return { robot: true };
     return null;
@@ -1969,6 +2062,7 @@ const ease = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  updateMemories(now);
   if (walking) walkUpdate(dt);
   else {
     if (tween) {

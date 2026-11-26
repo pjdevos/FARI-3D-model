@@ -6,3 +6,5 @@ oude files/
 FARI Experience Hub - *.html
 # local Claude Code settings
 .claude/settings.local.json
+# original photo folders as downloaded (the resized copies live in assets/screens)
+Memories FARI-*/
